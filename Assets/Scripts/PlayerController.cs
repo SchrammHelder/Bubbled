@@ -1,10 +1,11 @@
 using TMPro;
+using Unity.Netcode;
 using Unity.VisualScripting;
 using UnityEngine;
 using UnityEngine.InputSystem;
 using UnityEngine.InputSystem.Users;
 
-public class PlayerController : MonoBehaviour
+public class PlayerController : NetworkBehaviour
 {
     public enum PlayerType {Player1, Player2}
 
@@ -41,9 +42,33 @@ public class PlayerController : MonoBehaviour
     public CoinSpawner coinSpawner;
 
 
-    void Awake()
+    // void Awake()
+    // {
+    //     playerInput = GetComponent<PlayerInput>();
+
+    //     moveAction = playerInput.currentActionMap.FindAction("Move");
+    //     jumpAction = playerInput.currentActionMap.FindAction("Jump");
+    //     shootAction = playerInput.currentActionMap.FindAction("Shoot");
+    //     escapeAction = playerInput.currentActionMap.FindAction("Escape");
+    // }
+
+    // Start is called once before the first execution of Update after the MonoBehaviour is created
+    // void Start()
+    // {
+        
+    // }
+
+    public override void OnNetworkSpawn()
     {
+        rig = GetComponent<Rigidbody2D>();
+        anim = GetComponent<Animator>();
         playerInput = GetComponent<PlayerInput>();
+
+        bubbledCount = new TextMeshProUGUI[3];
+
+        bubbledCount[0] = FindText("P1BubbledSummary");
+        bubbledCount[1] = FindText("P1TimesBubbled");
+        bubbledCount[2] = FindText("P1BubbledTie");
 
         moveAction = playerInput.currentActionMap.FindAction("Move");
         jumpAction = playerInput.currentActionMap.FindAction("Jump");
@@ -51,16 +76,37 @@ public class PlayerController : MonoBehaviour
         escapeAction = playerInput.currentActionMap.FindAction("Escape");
     }
 
-    // Start is called once before the first execution of Update after the MonoBehaviour is created
-    void Start()
+    private TextMeshProUGUI FindText(string objectName)
     {
-        rig = GetComponent<Rigidbody2D>();
-        anim = GetComponent<Animator>();
+        GameObject foundObject = GameObject.Find(objectName);
+
+        if (foundObject == null)
+        {
+            Debug.LogError($"Could not find an active GameObject named '{objectName}'.");
+            return null;
+        }
+
+        TextMeshProUGUI text = foundObject.GetComponent<TextMeshProUGUI>();
+
+        if (text == null)
+        {
+            Debug.LogError(
+                $"The GameObject '{objectName}' does not have a TextMeshProUGUI component."
+            );
+        }
+
+        return text;
     }
 
     // Update is called once per frame
     void Update()
     {
+
+        if (!IsOwner)
+        {
+            return;
+        }
+
         UpdateText(bubbledCount, timesBubbled);
 
         if(!isStunned)
@@ -241,11 +287,15 @@ public class PlayerController : MonoBehaviour
 
     void UpdateText(TextMeshProUGUI[] texts, int value)
     {
-        string valueString = value.ToString();
-      
+        if (texts == null)
+            return;
+
         foreach (TextMeshProUGUI text in texts)
         {
-            text.text = valueString;
+            if (text != null)
+            {
+                text.text = value.ToString();
+            }
         }
     }
 
