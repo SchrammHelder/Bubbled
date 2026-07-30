@@ -64,11 +64,18 @@ public class PlayerController : NetworkBehaviour
         anim = GetComponent<Animator>();
         playerInput = GetComponent<PlayerInput>();
 
+        // EI MARCOS, É AQUI!
         bubbledCount = new TextMeshProUGUI[3];
 
-        bubbledCount[0] = FindText("P1BubbledSummary");
-        bubbledCount[1] = FindText("P1TimesBubbled");
-        bubbledCount[2] = FindText("P1BubbledTie");
+        // Saporra aqui não tá funcionando. Acho que tudo que modifica a UI aqui dentro precisa sair daqui e ir pra outro script
+        bubbledCount[0] = GameObject.Find("P1BubbledSummary")
+            ?.GetComponent<TextMeshProUGUI>();
+
+        bubbledCount[1] = GameObject.Find("P1TimesBubbled")
+            ?.GetComponent<TextMeshProUGUI>();
+
+        bubbledCount[2] = GameObject.Find("P1BubbledTie")
+            ?.GetComponent<TextMeshProUGUI>();
 
         moveAction = playerInput.currentActionMap.FindAction("Move");
         jumpAction = playerInput.currentActionMap.FindAction("Jump");
